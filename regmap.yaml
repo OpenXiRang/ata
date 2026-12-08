@@ -1,0 +1,80 @@
+ip: ata
+contract: { aw: 8, dw: 32 }
+base: 0x1001D000
+size: 0x100
+regs:
+  - name: data_in
+    offset: 0x00
+    desc: Host write data word
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: feat
+    offset: 0x04
+    desc: Features register
+    fields: [{ name: val, bits: "7:0", sw: rw, hw: r, reset: 0 }]
+  - name: seccnt
+    offset: 0x08
+    desc: Sector count register
+    fields: [{ name: val, bits: "7:0", sw: rw, hw: r, reset: 1 }]
+  - name: lba0
+    offset: 0x0C
+    desc: LBA bits 7:0
+    fields: [{ name: val, bits: "7:0", sw: rw, hw: r, reset: 0 }]
+  - name: lba1
+    offset: 0x10
+    desc: LBA bits 15:8
+    fields: [{ name: val, bits: "7:0", sw: rw, hw: r, reset: 0 }]
+  - name: lba2
+    offset: 0x14
+    desc: LBA bits 23:16
+    fields: [{ name: val, bits: "7:0", sw: rw, hw: r, reset: 0 }]
+  - name: dev_head
+    offset: 0x18
+    desc: Device/Head register
+    fields: [{ name: val, bits: "7:0", sw: rw, hw: r, reset: 0 }]
+  - name: cmd
+    offset: 0x1C
+    desc: ATA command register (0xEC IDENTIFY, 0x20 READ, 0x30 WRITE, 0xE7 FLUSH)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: status
+    offset: 0x20
+    desc: ATA status (DRDY=0x40, DRQ=0x08, ERR=0x01)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: devctl
+    offset: 0x24
+    desc: Device control (bit1 nIEN, bit2 SRST)
+    fields:
+      - { name: nien, bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: srst, bits: "2:2", sw: rw, hw: r, swmod: true, reset: 0 }
+  - name: data_out
+    offset: 0x28
+    desc: Device read / Identify data word
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: err_reg
+    offset: 0x2C
+    desc: Error status register (bit2 ABRT)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: lba_hi
+    offset: 0x30
+    desc: Extended LBA bits 47:24
+    feature: lba48
+    fields: [{ name: val, bits: "23:0", sw: rw, hw: r, reset: 0 }]
+  - name: irq_sts
+    offset: 0x34
+    desc: Pending IRQ indicator (1 before nIEN)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_clr
+    offset: 0x38
+    desc: Clear pending interrupt bit 0
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

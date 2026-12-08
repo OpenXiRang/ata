@@ -1,0 +1,56 @@
+name: ata
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: ata-xirang-bsv
+  display_name: ATA IDE Taskfile Controller
+  summary: QEMU/gem5/RVVM/Bochs compatible ATA Taskfile controller supporting IDENTIFY, R/W, LBA48, SRST, and nIEN.
+  category: storage
+  subcategories:
+  - ata
+  ip_family: ata
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  words:
+    type: int
+    default: 64
+    range:
+    - 32
+    - 128
+    desc: Backing disk capacity in 32-bit words
+features:
+  lba48:
+    type: bool
+    default: false
+    desc: Enable 48-bit extended LBA upper address register and READ/WRITE EXT opcodes
+test:
+  extra:
+  - words: 64
+    lba48: true
+  - words: 32
+    lba48: false
+emit:
+- kind: bsv
+  package: Ata
+  module: mkAta
+  config_type: AtaCfg
+  interface: AtaIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

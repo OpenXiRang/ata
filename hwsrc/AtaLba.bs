@@ -1,0 +1,18 @@
+package AtaLba(
+  ataPackLba,
+  ataLbaOk,
+  ataExtOk
+) where
+
+ataPackLba :: Bool -> Bit 24 -> Bit 8 -> Bit 8 -> Bit 8 -> Bit 8 -> Bit 48
+ataPackLba lba48 lbaHi devHead lba2 lba1 lba0 =
+  if lba48 then lbaHi ++ lba2 ++ lba1 ++ lba0
+  else (0 :: Bit 20) ++ devHead[3:0] ++ lba2 ++ lba1 ++ lba0
+
+ataLbaOk :: Bit 48 -> Integer -> Bit 8 -> Bit 8 -> Bool
+ataLbaOk lbaFull nWords seccnt feat =
+  let nw32 :: Bit 32 = fromInteger nWords
+  in lbaFull < zeroExtend nw32 && (seccnt /= 0 || feat == 0)
+
+ataExtOk :: Bit 8 -> Bool -> Bool
+ataExtOk op lba48 = op == 0x20 || op == 0x30 || lba48

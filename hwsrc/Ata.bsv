@@ -4,6 +4,7 @@ import Vector::*;
 import ConfigReg::*;
 import RegIf::*;
 import AtaRegs::*;
+import AtaLba::*;
 
 typedef struct {
   Bool lba48;
@@ -57,11 +58,9 @@ module mkAta#(AtaCfg cfg)(AtaIfc#(aw, dw, words))
     end else if (cmdPend[0]) begin
       cmdPend[0] <= False;
       Bit#(8) op = cmdOp[0];
-      Bit#(48) lbaFull = cfg.lba48
-        ? { r.lba_hi, r.lba2, r.lba1, r.lba0 }
-        : { 20'b0, r.dev_head[3:0], r.lba2, r.lba1, r.lba0 };
+      Bit#(48) lbaFull = ataPackLba(cfg.lba48, r.lba_hi, r.dev_head, r.lba2, r.lba1, r.lba0);
       Bit#(TLog#(words)) idx = truncate(lbaFull[31:0]);
-      Bool ok = (lbaFull < zeroExtend(Bit#(32)'(fromInteger(nWords)))) && (r.seccnt != 0 || r.feat == 0);
+      Bool ok = ataLbaOk(lbaFull, nWords, r.seccnt, r.feat);
       case (op)
         8'hEC: begin
           doutR <= 32'h4154_4131; // "ATA1"
@@ -73,7 +72,7 @@ module mkAta#(AtaCfg cfg)(AtaIfc#(aw, dw, words))
           errR <= 8'h00;
         end
         8'h20, 8'h24: begin
-          Bool extOk = (op == 8'h20) || cfg.lba48;
+          Bool extOk = ataExtOk(op, cfg.lba48);
           if (extOk && ok) begin
             doutR <= disk[idx];
             stsR  <= 8'h58;
@@ -84,7 +83,7 @@ module mkAta#(AtaCfg cfg)(AtaIfc#(aw, dw, words))
           end
         end
         8'h30, 8'h34: begin
-          Bool extOk = (op == 8'h30) || cfg.lba48;
+          Bool extOk = ataExtOk(op, cfg.lba48);
           if (extOk && ok) begin
             disk[idx] <= r.data_in;
             stsR      <= 8'h50;
